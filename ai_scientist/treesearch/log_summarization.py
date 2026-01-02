@@ -332,7 +332,8 @@ def overall_summarize(journals, cfg=None):
                         agg_node
                     ),
                 }
-        elif idx == 3:
+        elif idx >= 3:
+            # Handle all ablation studies stages (idx 3, 4, 5, ...)
             good_leaf_nodes = [
                 n for n in journal.good_nodes if n.is_leaf and n.ablation_name
             ]
@@ -356,7 +357,18 @@ def overall_summarize(journals, cfg=None):
                 total=len(list(journals)),
             )
         )
-        draft_summary, baseline_summary, research_summary, ablation_summary = results
+        # Extract the first 3 results (draft, baseline, research)
+        draft_summary = results[0] if len(results) > 0 else None
+        baseline_summary = results[1] if len(results) > 1 else None
+        research_summary = results[2] if len(results) > 2 else None
+        # Combine all ablation studies (idx >= 3) into one list
+        ablation_summary = []
+        for i in range(3, len(results)):
+            if results[i] is not None:
+                if isinstance(results[i], list):
+                    ablation_summary.extend(results[i])
+                else:
+                    ablation_summary.append(results[i])
 
     return draft_summary, baseline_summary, research_summary, ablation_summary
 
