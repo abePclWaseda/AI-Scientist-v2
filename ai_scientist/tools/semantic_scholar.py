@@ -73,6 +73,15 @@ class SemanticScholarSearchTool(BaseTool):
         )
         print(f"Response Status Code: {rsp.status_code}")
         print(f"Response Content: {rsp.text[:500]}")
+        
+        # Handle 403 Forbidden errors - these won't be resolved by retrying
+        if rsp.status_code == 403:
+            warnings.warn(
+                f"Semantic Scholar API returned 403 Forbidden. Skipping this search. "
+                f"Consider setting S2_API_KEY environment variable for higher rate limits."
+            )
+            return None
+        
         rsp.raise_for_status()
         results = rsp.json()
         total = results.get("total", 0)
@@ -127,6 +136,15 @@ def search_for_papers(query, result_limit=10) -> Union[None, List[Dict]]:
     print(
         f"Response Content: {rsp.text[:500]}"
     )  # Print the first 500 characters of the response content
+    
+    # Handle 403 Forbidden errors - these won't be resolved by retrying
+    if rsp.status_code == 403:
+        warnings.warn(
+            f"Semantic Scholar API returned 403 Forbidden. Skipping this search. "
+            f"Consider setting S2_API_KEY environment variable for higher rate limits."
+        )
+        return None
+    
     rsp.raise_for_status()
     results = rsp.json()
     total = results["total"]
